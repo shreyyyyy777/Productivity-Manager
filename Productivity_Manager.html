@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Productivity Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    color: #1e293b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    width: 80%;
+    max-width: 900px;
+    padding: 30px;
+    text-align: center;
+}
+
+h1 {
+    font-family: 'Pacifico', cursive;
+    font-size: 3rem;
+    margin-bottom: 25px;
+}
+
+.input-section {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+input, select, button {
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+input {
+    flex: 1;
+    min-width: 150px;
+}
+
+button {
+    background: #ff9aa2;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    background: #ff6f91;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+tr:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+.done {
+    text-decoration: line-through;
+    color: #6b7280;
+}
+
+.priority-low { color: green; }
+.priority-medium { color: orange; }
+.priority-high { color: red; }
+
+.background-illustration {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,182,193,0.4) 0, transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(173,216,230,0.4) 0, transparent 40%),
+        radial-gradient(circle at 30% 80%, rgba(255,255,153,0.4) 0, transparent 40%),
+        radial-gradient(circle at 70% 70%, rgba(221,160,221,0.4) 0, transparent 40%);
+    z-index: -1;
+}
+
+.progress-container {
+    width: 100%;
+    background: rgba(0,0,0,0.1);
+    border-radius: 12px;
+    margin-top: 50px;
+    padding: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.progress-bar {
+    height: 30px;
+    background: #ff6f91;
+    border-radius: 10px;
+    width: 0%;
+    text-align: center;
+    color: white;
+    font-size: 14px;
+    line-height: 30px;
+    transition: width 0.3s ease;
+}
+</style>
+</head>
+<body>
+
+<div class="background-illustration"></div>
+
+<div class="container">
+    <h1>Productivity Manager</h1>
+
+    <div class="input-section">
+        <input type="text" id="taskInput" placeholder="Enter task">
+        <input type="date" id="dueDateInput">
+        <select id="priorityInput">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select>
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Task</th>
+                <th>Due Date</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="taskTable"></tbody>
+    </table>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar">0%</div>
+    </div>
+</div>
+
+<script>
+let tasks = [];
+
+function addTask() {
+    const taskInput = document.getElementById('taskInput');
+    const dueDateInput = document.getElementById('dueDateInput');
+    const priorityInput = document.getElementById('priorityInput');
+
+    if (!taskInput.value) return;
+
+    const task = {
+        name: taskInput.value,
+        dueDate: dueDateInput.value,
+        priority: priorityInput.value,
+        done: false
+    };
+
+    tasks.push(task);
+    renderTasks();
+    updateProgress();
+
+    taskInput.value = '';
+    dueDateInput.value = '';
+}
+
+function renderTasks() {
+    const table = document.getElementById('taskTable');
+    table.innerHTML = '';
+
+    tasks.forEach((task, index) => {
+        const row = `
+            <tr>
+                <td class="${task.done ? 'done' : ''}">${task.name}</td>
+                <td>${task.dueDate || '-'}</td>
+                <td class="priority-${task.priority}">${task.priority}</td>
+                <td>${task.done ? 'Done' : 'Pending'}</td>
+                <td>
+                    <button onclick="toggleTask(${index})">✔</button>
+                    <button onclick="deleteTask(${index})">❌</button>
+                </td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+
+function toggleTask(index) {
+    tasks[index].done = !tasks[index].done;
+    renderTasks();
+    updateProgress();
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    renderTasks();
+    updateProgress();
+}
+
+function updateProgress() {
+    const done = tasks.filter(t => t.done).length;
+    const total = tasks.length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+    const bar = document.getElementById('progressBar');
+    bar.style.width = percent + '%';
+    bar.innerText = percent + '%';
+}
+</script>
+
+</body>
+</html>
